@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'OIL-BILL-MANAGEMENT-PRO.zip'
+      - 'OIL-BILL-MANAGEMENT-PRO(1).zip'
       - '.github/workflows/ci.yml'
 
 permissions:
@@ -25,15 +25,15 @@ jobs:
 
       - name: Check ZIP file
         run: |
-          if [ ! -f "OIL-BILL-MANAGEMENT-PRO.zip" ]; then
-            echo "ERROR: OIL-BILL-MANAGEMENT-PRO.zip not found"
+          if [ ! -f "OIL-BILL-MANAGEMENT-PRO(1).zip" ]; then
+            echo "ERROR: OIL-BILL-MANAGEMENT-PRO(1).zip not found"
             exit 1
           fi
 
       - name: Extract project ZIP
         run: |
           mkdir -p project
-          unzip -o "OIL-BILL-MANAGEMENT-PRO.zip" -d project
+          unzip -o "OIL-BILL-MANAGEMENT-PRO(1).zip" -d project
 
       - name: Locate project root
         run: |
@@ -74,7 +74,7 @@ jobs:
       - name: Package application
         run: |
           cd "$PROJECT_ROOT"
-          zip -r "$GITHUB_WORKSPACE/OIL-BILL-MANAGEMENT-PRO-BUILD.zip" . \
+          zip -r "$GITHUB_WORKSPACE/OIL-BILL-MANAGEMENT-PRO(1)-BUILD.zip" . \
             -x "*.sqlite3" \
                "*.db" \
                "__pycache__/*" \
@@ -85,7 +85,7 @@ jobs:
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: OIL-BILL-MANAGEMENT-PRO-BUILD
-          path: OIL-BILL-MANAGEMENT-PRO-BUILD.zip
+          name: OIL-BILL-MANAGEMENT-PRO(1)-BUILD
+          path: OIL-BILL-MANAGEMENT-PRO(1)-BUILD.zip
           if-no-files-found: error
           retention-days: 30
