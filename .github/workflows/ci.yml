@@ -1,11 +1,10 @@
-```yaml
-name: VAT 0.1 BUILD
+name: OIL BILL MANAGEMENT PRO
 
 on:
   workflow_dispatch:
   push:
     paths:
-      - 'OIL-BILL-MANAGEMENT-PRO(1).zip'
+      - 'OIL-BILL-MANAGEMENT-PRO.zip'
       - '.github/workflows/ci.yml'
 
 permissions:
@@ -26,17 +25,17 @@ jobs:
 
       - name: Check ZIP file
         run: |
-          if [ ! -f "OIL-BILL-MANAGEMENT-PRO(1).zip" ]; then
-            echo "ERROR: ZIP file not found"
+          if [ ! -f "OIL-BILL-MANAGEMENT-PRO.zip" ]; then
+            echo "ERROR: OIL-BILL-MANAGEMENT-PRO.zip not found"
             exit 1
           fi
 
-      - name: Extract ZIP
+      - name: Extract project ZIP
         run: |
           mkdir -p project
-          unzip -o "OIL-BILL-MANAGEMENT-PRO(1).zip" -d project
+          unzip -o "OIL-BILL-MANAGEMENT-PRO.zip" -d project
 
-      - name: Locate project
+      - name: Locate project root
         run: |
           REQUIREMENTS=$(find project -name requirements.txt -type f | head -n 1)
 
@@ -48,12 +47,13 @@ jobs:
           ROOT=$(dirname "$REQUIREMENTS")
 
           if [ ! -d "$ROOT/app" ]; then
-            echo "ERROR: app folder not found"
+            echo "ERROR: app folder not found in $ROOT"
             exit 1
           fi
 
           echo "PROJECT_ROOT=$ROOT" >> "$GITHUB_ENV"
-          echo "Found project at: $ROOT"
+          echo "Project root: $ROOT"
+          find "$ROOT" -maxdepth 3 -type f
 
       - name: Install dependencies
         run: |
@@ -74,16 +74,18 @@ jobs:
       - name: Package application
         run: |
           cd "$PROJECT_ROOT"
-          zip -r "$GITHUB_WORKSPACE/VAT-0.1-BUILD.zip" . \
-            -x "*.sqlite3" "*.db" \
-            "__pycache__/*" "*/__pycache__/*" \
-            ".pytest_cache/*" "*/.pytest_cache/*"
+          zip -r "$GITHUB_WORKSPACE/OIL-BILL-MANAGEMENT-PRO-BUILD.zip" . \
+            -x "*.sqlite3" \
+               "*.db" \
+               "__pycache__/*" \
+               "*/__pycache__/*" \
+               ".pytest_cache/*" \
+               "*/.pytest_cache/*"
 
-      - name: Upload artifact
+      - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: VAT-0.1-BUILD
-          path: VAT-0.1-BUILD.zip
+          name: OIL-BILL-MANAGEMENT-PRO-BUILD
+          path: OIL-BILL-MANAGEMENT-PRO-BUILD.zip
           if-no-files-found: error
           retention-days: 30
-```
