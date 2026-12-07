@@ -1,4 +1,4 @@
-name: OIL BILL MANAGEMENT PRO
+name: OIL BILL MANAGEMENT PRO(1)
 
 on:
   workflow_dispatch:
