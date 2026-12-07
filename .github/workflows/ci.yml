@@ -1,10 +1,11 @@
-name: OIL BILL MANAGEMENT PRO
+```yaml
+name: VAT 0.1 BUILD
 
 on:
   workflow_dispatch:
   push:
     paths:
-      - 'OIL-BILL-MANAGEMENT-PRO.zip'
+      - 'OIL-BILL-MANAGEMENT-PRO(1).zip'
       - '.github/workflows/ci.yml'
 
 permissions:
@@ -25,24 +26,34 @@ jobs:
 
       - name: Check ZIP file
         run: |
-          if [ ! -f OIL-BILL-MANAGEMENT-PRO.zip ]; then
+          if [ ! -f "OIL-BILL-MANAGEMENT-PRO(1).zip" ]; then
             echo "ERROR: ZIP file not found"
             exit 1
           fi
 
-      - name: Extract project ZIP
+      - name: Extract ZIP
         run: |
           mkdir -p project
-          unzip -o OIL-BILL-MANAGEMENT-PRO.zip -d project
+          unzip -o "OIL-BILL-MANAGEMENT-PRO(1).zip" -d project
 
-      - name: Locate project files
+      - name: Locate project
         run: |
-          ROOT="project"
-          if [ -d "project/OIL-BILL-MANAGEMENT-PRO" ]; then
-            ROOT="project/OIL-BILL-MANAGEMENT-PRO"
+          REQUIREMENTS=$(find project -name requirements.txt -type f | head -n 1)
+
+          if [ -z "$REQUIREMENTS" ]; then
+            echo "ERROR: requirements.txt not found"
+            exit 1
           fi
-          echo "PROJECT_ROOT=$ROOT" >> $GITHUB_ENV
-          find "$ROOT" -maxdepth 3 -type f
+
+          ROOT=$(dirname "$REQUIREMENTS")
+
+          if [ ! -d "$ROOT/app" ]; then
+            echo "ERROR: app folder not found"
+            exit 1
+          fi
+
+          echo "PROJECT_ROOT=$ROOT" >> "$GITHUB_ENV"
+          echo "Found project at: $ROOT"
 
       - name: Install dependencies
         run: |
@@ -55,22 +66,24 @@ jobs:
           python -m compileall -q "$PROJECT_ROOT/app"
 
       - name: Run tests
-        env:
-          PYTHONPATH: ${{ github.workspace }}/project
         run: |
           cd "$PROJECT_ROOT"
+          export PYTHONPATH="$PWD"
           python -m pytest -q
 
       - name: Package application
         run: |
           cd "$PROJECT_ROOT"
-          zip -r "$GITHUB_WORKSPACE/OIL-BILL-MANAGEMENT-PRO-BUILD.zip" . \
-            -x "data/*" "*.sqlite3" "__pycache__/*" ".pytest_cache/*"
+          zip -r "$GITHUB_WORKSPACE/VAT-0.1-BUILD.zip" . \
+            -x "*.sqlite3" "*.db" \
+            "__pycache__/*" "*/__pycache__/*" \
+            ".pytest_cache/*" "*/.pytest_cache/*"
 
-      - name: Upload build artifact
+      - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: OIL-BILL-MANAGEMENT-PRO-BUILD
-          path: OIL-BILL-MANAGEMENT-PRO-BUILD.zip
+          name: VAT-0.1-BUILD
+          path: VAT-0.1-BUILD.zip
           if-no-files-found: error
           retention-days: 30
+```
